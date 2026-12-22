@@ -250,7 +250,7 @@ function vPreventivi(){
 
 /* ---------- mappa ---------- */
 function carica(src,css){ return new Promise((ok,ko)=>{ if(css){ const l=document.createElement('link'); l.rel='stylesheet'; l.href=css; document.head.append(l); } const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=ko; document.head.append(s); }); }
-let caricaMappa=null;
+let caricaMappa=null, inquadrata=false;
 async function vMappa(){
   const el=$('#v-mappa'), r=visibili().filter(h=>h.lat!=null), n=nFiltri();
   if(!$('#mappa')) el.innerHTML=`<div id="mappa"></div><div class="mappa-su"><span class="etic" id="mconta"></span><button class="btn" data-az="filtri" id="mfiltri"></button></div><div id="mappa-scheda"></div>`;
@@ -261,9 +261,9 @@ async function vMappa(){
     mappa=L.map('mappa',{zoomControl:false}).setView([46.45,11.35],8);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(mappa);
     strato=L.layerGroup().addTo(mappa); mappa.on('click',()=>{ scelto=null; cartina(); }); mappa.on('zoomend',sfoltisci);
-    const q=r.filter(h=>h.zona!=='Fuori regione'), z=q.length?q:r; if(z.length) mappa.fitBounds(z.map(h=>[h.lat,h.lon]),{padding:[36,60]});
   }
   mappa.invalidateSize(); strato.clearLayers();
+  if(r.length&&!inquadrata){ inquadrata=true; const q=r.filter(h=>h.zona!=='Fuori regione'), z=q.length?q:r; if(z.length) mappa.fitBounds(z.map(h=>[h.lat,h.lon]),{padding:[36,60]}); }
   /* molte schede hanno le coordinate del paese: quelle nello stesso punto si aprono a ventaglio */
   const gia={};
   r.forEach(h=>{ const p=h.lat.toFixed(3)+h.lon.toFixed(3), i=gia[p]=(gia[p]??-1)+1, g=i*2.4, d=.0042*Math.sqrt(i); h.pos=[h.lat+d*Math.cos(g),h.lon+1.45*d*Math.sin(g)]; });
